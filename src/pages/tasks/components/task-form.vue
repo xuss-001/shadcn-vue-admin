@@ -37,10 +37,7 @@ const form = useForm({
   },
   onSubmit: ({ value }) => {
     if (props.task?.id) {
-      updateTaskMutate({
-        id: props.task.id,
-        ...value,
-      }, {
+      updateTaskMutate(value, {
         onSuccess: () => {
           toast('Task updated successfully.', {
             description: h('pre', { class: 'mt-2 w-[340px] rounded-md bg-slate-950 p-4' }, h('code', { class: 'text-white' }, JSON.stringify(value, null, 2))),
@@ -50,10 +47,7 @@ const form = useForm({
       })
     }
     else {
-      createTaskMutate({
-        id: `TASK-${Math.floor(Math.random() * 10000)}`,
-        ...value,
-      }, {
+      createTaskMutate(value, {
         onSuccess: () => {
           toast('Task created successfully.', {
             description: h('pre', { class: 'mt-2 w-[340px] rounded-md bg-slate-950 p-4' }, h('code', { class: 'text-white' }, JSON.stringify(value, null, 2))),
