@@ -1,13 +1,20 @@
 import { z } from 'zod'
 
-// We're keeping a simple non-relational schema here.
-// IRL, you will have a schema for your data models.
+export const taskStatusSchema = z.enum(['backlog', 'todo', 'in progress', 'done', 'canceled'])
+export type TaskStatus = z.infer<typeof taskStatusSchema>
+
+export const taskLabelSchema = z.enum(['bug', 'feature', 'documentation'])
+export type TaskLabel = z.infer<typeof taskLabelSchema>
+
+export const taskPrioritySchema = z.enum(['low', 'medium', 'high'])
+export type TaskPriority = z.infer<typeof taskPrioritySchema>
+
 export const taskSchema = z.object({
   id: z.string(),
   title: z.string(),
-  status: z.string(),
-  label: z.string(),
-  priority: z.string(),
+  status: taskStatusSchema,
+  label: taskLabelSchema,
+  priority: taskPrioritySchema,
 })
 
 export type Task = z.infer<typeof taskSchema>

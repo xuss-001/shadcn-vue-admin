@@ -5,7 +5,10 @@ import { columns } from './components/columns'
 import DataTable from './components/data-table.vue'
 import TaskCreate from './components/task-create.vue'
 import TaskImport from './components/task-import.vue'
-import tasks from './data/tasks.json'
+import type { Task } from './data/schema'
+import tasksJson from './data/tasks.json'
+
+const tasks = tasksJson as Task[]
 </script>
 
 <template>

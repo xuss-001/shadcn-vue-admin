@@ -7,7 +7,7 @@ import { FormItem } from '@/components/ui/form'
 import { Label } from '@/components/ui/label'
 
 import type { Task } from '../data/schema'
-import type { TaskValidator } from '../validators/task.validator'
+import type { TaskLabel, TaskPriority, TaskStatus, TaskValidator } from '../validators/task.validator'
 
 import { labels, priorities, statuses } from '../data/data'
 import { taskValidator } from '../validators/task.validator'
@@ -64,7 +64,7 @@ const form = useForm({
             <Label>status</Label>
             <UiSelect
               :model-value="field.state.value"
-              @update:model-value="(v) => field.handleChange(v as string)"
+              @update:model-value="(v) => field.handleChange(v as TaskStatus)"
             >
               <UiSelectTrigger class="w-[180px]">
                 <UiSelectValue placeholder="Select a status" />
@@ -92,7 +92,7 @@ const form = useForm({
             <UiRadioGroup
               class="flex flex-col space-y-1"
               :model-value="field.state.value"
-              @update:model-value="(v) => field.handleChange(v as string)"
+              @update:model-value="(v) => field.handleChange(v as TaskLabel)"
             >
               <FormItem
                 v-for="label in labels" :key="label.value"
@@ -115,7 +115,7 @@ const form = useForm({
             <UiRadioGroup
               class="flex flex-col space-y-1"
               :model-value="field.state.value"
-              @update:model-value="(v) => field.handleChange(v as string)"
+              @update:model-value="(v) => field.handleChange(v as TaskPriority)"
             >
               <FormItem
                 v-for="priority in priorities" :key="priority.value"

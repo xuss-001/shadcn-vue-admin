@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import type { User } from '../data/schema'
 import type { UserValidator } from '../validators/user.validator'
 
+import { userRoleSchema, userStatusSchema } from '../data/schema'
 import { userValidator } from '../validators/user.validator'
 
 const { user } = defineProps<{
@@ -22,8 +23,8 @@ const emits = defineEmits<{
   (e: 'close'): void
 }>()
 
-const roles = ['superadmin', 'admin', 'cashier', 'manager'] as const
-const status = ['active', 'inactive', 'invited', 'suspended'] as const
+const roles = userRoleSchema.options
+const status = userStatusSchema.options
 
 const initialValues: UserValidator = {
   firstName: user?.firstName || '',
@@ -42,7 +43,7 @@ const form = useForm({
     onBlur: userValidator,
   },
   onSubmit: ({ value }) => {
-    const submitUser: any = { ...value }
+    const submitUser: UserValidator & { id?: string } = { ...value }
     if (user) {
       submitUser.id = user.id
     }

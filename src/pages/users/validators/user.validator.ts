@@ -7,7 +7,7 @@ export const userValidator = z.object({
   firstName: z.string().min(1),
   lastName: z.string().min(1),
   username: z.string().min(1),
-  email: z.email().min(1),
+  email: z.email(),
   phoneNumber: z.string().min(1),
   status: userStatusSchema,
   role: userRoleSchema,
