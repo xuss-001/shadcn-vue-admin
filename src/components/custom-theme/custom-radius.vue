@@ -7,10 +7,6 @@ import { useThemeStore } from '@/stores/theme'
 const themeStore = useThemeStore()
 const { setRadius } = themeStore
 const { radius } = storeToRefs(themeStore)
-
-watchEffect(() => {
-  document.documentElement.style.setProperty('--radius', `${radius.value}rem`)
-})
 </script>
 
 <template>
