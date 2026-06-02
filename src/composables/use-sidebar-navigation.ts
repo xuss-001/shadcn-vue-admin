@@ -1,4 +1,4 @@
-import { useSessionStorage } from '@vueuse/core'
+import { useStorage } from '@vueuse/core'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -14,9 +14,9 @@ export function useSidebarNavigation(navMain: Readonly<NavGroup[]>) {
   // Navigation path stack, e.g., ['Pages', 'Auth']
   const navigationPath = ref<string[]>([])
 
-  // Session storage key for persisting navigation path
+  // Local storage key for persisting navigation path
   const STORAGE_KEY = 'sidebar-nav-path'
-  const savedNavigationPath = useSessionStorage(STORAGE_KEY, navigationPath.value)
+  const savedNavigationPath = useStorage(STORAGE_KEY, navigationPath.value)
 
   /**
    * Find a menu item by its path in the navigation hierarchy
@@ -147,21 +147,21 @@ export function useSidebarNavigation(navMain: Readonly<NavGroup[]>) {
   }
 
   /**
-   * Save navigation path to sessionStorage
+   * Save navigation path to localStorage
    */
   function saveNavigationPath() {
     savedNavigationPath.value = navigationPath.value
   }
 
   /**
-   * Load navigation path from sessionStorage
+   * Load navigation path from localStorage
    */
   function loadNavigationPath() {
     navigationPath.value = savedNavigationPath.value ?? []
   }
 
   /**
-   * Clear navigation path from sessionStorage
+   * Clear navigation path from localStorage
    */
   function clearNavigationPath() {
     savedNavigationPath.value = []

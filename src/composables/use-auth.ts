@@ -12,6 +12,9 @@ export function useAuth() {
   function logout() {
     isLogin.value = false
 
+    authStore.$reset()
+    localStorage.removeItem('user')
+
     router.push({ path: '/auth/sign-in' })
   }
 
