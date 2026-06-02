@@ -6,4 +6,6 @@ export const useAuthStore = defineStore('user', () => {
   return {
     isLogin,
   }
+}, {
+  persist: true,
 })
