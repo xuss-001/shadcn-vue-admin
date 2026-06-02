@@ -55,6 +55,7 @@ export function useSystemConfig<S extends z.ZodObject<z.ZodRawShape>>({
         },
         onError: (error) => {
           localCacheConfig.value = previousConfig
+          form.reset(previousConfig, { keepDefaultValues: true })
           toast.error('Failed to update system config.', {
             description: error.message,
           })
@@ -78,6 +79,7 @@ export function useSystemConfig<S extends z.ZodObject<z.ZodRawShape>>({
         },
         onError: (error) => {
           localCacheConfig.value = initialConfig
+          form.reset(initialConfig, { keepDefaultValues: true })
           toast.error('Failed to create system config.', {
             description: error.message,
           })

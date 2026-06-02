@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
 
 import { useApiFetch } from '@/composables/use-fetch'
 
@@ -46,6 +47,11 @@ export function useUpdateTaskMutation(id: number) {
       queryClient.invalidateQueries({ queryKey: ['useGetTaskQuery', id] })
       queryClient.invalidateQueries({ queryKey: ['useGetTasksQuery'] })
     },
+    onError: (error) => {
+      toast.error('Failed to update task.', {
+        description: error.message,
+      })
+    },
   })
 }
 
@@ -62,6 +68,11 @@ export function useCreateTaskMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['useGetTasksQuery'] })
     },
+    onError: (error) => {
+      toast.error('Failed to create task.', {
+        description: error.message,
+      })
+    },
   })
 }
 
@@ -76,6 +87,11 @@ export function useDeleteTaskMutation() {
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['useGetTasksQuery'] })
+    },
+    onError: (error) => {
+      toast.error('Failed to delete task.', {
+        description: error.message,
+      })
     },
   })
 }
