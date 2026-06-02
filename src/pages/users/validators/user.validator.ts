@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { userRoleSchema, userStatusSchema } from '../data/schema'
 
 export const userValidator = z.object({
-  id: z.string().optional(),
+  id: z.string().min(1).optional(),
   firstName: z.string(),
   lastName: z.string(),
   username: z.string(),
