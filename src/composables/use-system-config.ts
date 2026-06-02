@@ -35,6 +35,7 @@ export function useSystemConfig<S extends z.ZodObject<z.ZodRawShape>>({
     },
 
     onSubmit: ({ value }) => {
+      const previousConfig = localCacheConfig.value
       const config = {
         key,
         value,
@@ -52,13 +53,18 @@ export function useSystemConfig<S extends z.ZodObject<z.ZodRawShape>>({
             description: h('pre', { class: 'mt-2 w-[340px] rounded-md bg-slate-950 p-4' }, h('code', { class: 'text-white' }, JSON.stringify(config, null, 2))),
           })
         },
+        onError: (error) => {
+          localCacheConfig.value = previousConfig
+          toast.error('Failed to update system config.', {
+            description: error.message,
+          })
+        },
       })
     },
   })
 
   watch(systemConfigData, () => {
     if (!isGetSystemConfigByKeyQueryPending.value && !systemConfigData.value) {
-      localCacheConfig.value = systemConfigData.value
       createSystemConfigMutate({
         key,
         description,
@@ -68,6 +74,12 @@ export function useSystemConfig<S extends z.ZodObject<z.ZodRawShape>>({
           localCacheConfig.value = initialConfig
           toast('System config created with default value.', {
             description: h('pre', { class: 'mt-2 w-[340px] rounded-md bg-slate-950 p-4' }, h('code', { class: 'text-white' }, JSON.stringify({ key, description, value: defaultValue }, null, 2))),
+          })
+        },
+        onError: (error) => {
+          localCacheConfig.value = initialConfig
+          toast.error('Failed to create system config.', {
+            description: error.message,
           })
         },
       })
