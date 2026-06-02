@@ -1,13 +1,9 @@
 # shadcn-vue-admin Bug Scenarios
 
-## Bug 1: System config API 数据一致性问题 ✅ IN PROGRESS
-- **涉及文件**: example-system-config.api.ts, use-system-config.ts, appearance-form.vue, notifications-form.vue 等
-- **问题描述**: 系统配置的 API 层 mutationKey 复制粘贴错误；composable 缺少错误处理、乐观更新无回滚、失败时 silent；其他设置表单未接入该系统
-- **修改点**: ≥6 点分布在 ≥4 个文件
-- **状态**: IN PROGRESS (Instance AA)
-
-## Bug 2: 🔜 AVAILABLE
-- 待发现
-
-## Bug 3: 🔜 AVAILABLE
-- 待发现
+## Bug 1: System config API 数据一致性问题 ✅ DONE (5轮, 完成不满意)
+## Bug 2: 设置系统持久化碎片化 ✅ DONE (4轮, 完成满意)
+## Bug 3: Zod 校验架构碎片化 ✅ IN PROGRESS
+- 涉及文件: validators(5个), pages/users/components/user-form.vue, pages/tasks/validators/task.validator.ts, pages/tasks/data/data.ts, pages/users/data/schema.ts
+- 核心: 枚举定义在组件和 schema 中重复定义；z.email().min(1) 冗余误导；任务校验 status/label/priority 用 string 而非 enum；表单提交 any 类型泄漏
+- 预计修改点: ≥7点分布在 ≥6个文件
+- 状态: IN PROGRESS (Instance AA)
