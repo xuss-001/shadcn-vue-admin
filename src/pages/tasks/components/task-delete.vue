@@ -2,16 +2,25 @@
 import { toast } from 'vue-sonner'
 
 import { ModalClose, ModalDescription, ModalFooter, ModalHeader, ModalTitle } from '@/components/prop-ui/modal'
+import { useDeleteTaskMutation } from '@/services/api/example-tasks.api'
 
 import type { Task } from '../data/schema'
 
 const props = defineProps<{
   task: Task
 }>()
+const emits = defineEmits(['close'])
+
+const { mutate: deleteTaskMutate, isPending: isDeleting } = useDeleteTaskMutation()
 
 function handleRemove() {
-  toast(`The following task has been deleted:`, {
-    description: h('pre', { class: 'mt-2 w-[340px] rounded-md bg-slate-950 p-4' }, h('code', { class: 'text-white' }, JSON.stringify(props.task, null, 2))),
+  deleteTaskMutate(props.task.id, {
+    onSuccess: () => {
+      toast(`The following task has been deleted:`, {
+        description: h('pre', { class: 'mt-2 w-[340px] rounded-md bg-slate-950 p-4' }, h('code', { class: 'text-white' }, JSON.stringify(props.task, null, 2))),
+      })
+      emits('close')
+    },
   })
 }
 </script>
@@ -35,7 +44,7 @@ function handleRemove() {
       </ModalClose>
 
       <ModalClose as-child>
-        <UiButton variant="destructive" @click="handleRemove">
+        <UiButton variant="destructive" @click="handleRemove" :disabled="isDeleting">
           Delete
         </UiButton>
       </ModalClose>

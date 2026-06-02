@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import { FieldError } from '@/components/ui/field'
 import { FormItem } from '@/components/ui/form'
 import { Label } from '@/components/ui/label'
+import { useCreateTaskMutation, useUpdateTaskMutation } from '@/services/api/example-tasks.api'
 
 import type { Task } from '../data/schema'
 import type { TaskValidator } from '../validators/task.validator'
@@ -24,6 +25,10 @@ const initialValues: TaskValidator = {
   priority: props.task ? props.task.priority : 'medium',
 }
 
+const { mutate: createTaskMutate, isPending: isCreating } = useCreateTaskMutation()
+const { mutate: updateTaskMutate, isPending: isUpdating } = useUpdateTaskMutation(props.task?.id ?? '')
+const isSubmitting = computed(() => isCreating.value || isUpdating.value)
+
 const form = useForm({
   defaultValues: initialValues,
   validators: {
@@ -31,10 +36,32 @@ const form = useForm({
     onBlur: taskValidator,
   },
   onSubmit: ({ value }) => {
-    toast('You submitted the following values:', {
-      description: h('pre', { class: 'mt-2 w-[340px] rounded-md bg-slate-950 p-4' }, h('code', { class: 'text-white' }, JSON.stringify(value, null, 2))),
-    })
-    emits('close')
+    if (props.task?.id) {
+      updateTaskMutate({
+        id: props.task.id,
+        ...value,
+      }, {
+        onSuccess: () => {
+          toast('Task updated successfully.', {
+            description: h('pre', { class: 'mt-2 w-[340px] rounded-md bg-slate-950 p-4' }, h('code', { class: 'text-white' }, JSON.stringify(value, null, 2))),
+          })
+          emits('close')
+        },
+      })
+    }
+    else {
+      createTaskMutate({
+        id: `TASK-${Math.floor(Math.random() * 10000)}`,
+        ...value,
+      }, {
+        onSuccess: () => {
+          toast('Task created successfully.', {
+            description: h('pre', { class: 'mt-2 w-[340px] rounded-md bg-slate-950 p-4' }, h('code', { class: 'text-white' }, JSON.stringify(value, null, 2))),
+          })
+          emits('close')
+        },
+      })
+    }
   },
 })
 </script>
@@ -132,7 +159,7 @@ const form = useForm({
         </template>
       </form.Field>
 
-      <UiButton type="submit">
+      <UiButton type="submit" :disabled="isSubmitting">
         Submit
       </UiButton>
     </form>

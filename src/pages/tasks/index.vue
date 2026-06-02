@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { BasicPage } from '@/components/global-layout'
 
+import { useGetTasksQuery } from '@/services/api/example-tasks.api'
+
 import { columns } from './components/columns'
 import DataTable from './components/data-table.vue'
 import TaskCreate from './components/task-create.vue'
 import TaskImport from './components/task-import.vue'
-import tasks from './data/tasks.json'
+
+const { data: tasks, isPending: isLoading } = useGetTasksQuery()
+const tableData = computed(() => tasks.value?.data ?? [])
 </script>
 
 <template>
@@ -19,7 +23,7 @@ import tasks from './data/tasks.json'
       <TaskCreate />
     </template>
     <div class="overflow-x-auto">
-      <DataTable :data="tasks" :columns="columns" />
+      <DataTable :data="tableData" :columns="columns" :loading="isLoading" />
     </div>
   </BasicPage>
 </template>

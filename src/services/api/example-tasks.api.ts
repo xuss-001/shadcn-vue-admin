@@ -6,9 +6,11 @@ import { useApiFetch } from '@/composables/use-fetch'
 import type { IResponse } from '../types/response.type'
 
 export interface ITask {
+  id: string
   title: string
-  description: string
-  status: 'pending' | 'in-progress' | 'completed'
+  status: string
+  label: string
+  priority: string
 }
 
 export function useGetTasksQuery() {
@@ -22,7 +24,7 @@ export function useGetTasksQuery() {
   })
 }
 
-export function useGetTaskByIdQuery(id: number) {
+export function useGetTaskByIdQuery(id: string) {
   const { apiFetch } = useApiFetch()
 
   return useQuery<IResponse<ITask>, Error>({
@@ -33,7 +35,7 @@ export function useGetTaskByIdQuery(id: number) {
   })
 }
 
-export function useUpdateTaskMutation(id: number) {
+export function useUpdateTaskMutation(id: string) {
   const { apiFetch } = useApiFetch()
   const queryClient = useQueryClient()
 
@@ -80,9 +82,9 @@ export function useDeleteTaskMutation() {
   const { apiFetch } = useApiFetch()
   const queryClient = useQueryClient()
 
-  return useMutation<IResponse<boolean>, Error, number>({
+  return useMutation<IResponse<boolean>, Error, string>({
     mutationKey: ['useDeleteTaskMutation'],
-    mutationFn: async (id: number) => await apiFetch<IResponse<boolean>>(`/tasks/${id}`, {
+    mutationFn: async (id: string) => await apiFetch<IResponse<boolean>>(`/tasks/${id}`, {
       method: 'delete',
     }),
     onSuccess: () => {
