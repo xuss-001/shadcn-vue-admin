@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import { useForm } from '@tanstack/vue-form'
-import { toast } from 'vue-sonner'
-import z from 'zod'
-
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { FieldDescription, FieldError } from '@/components/ui/field'
@@ -10,36 +6,27 @@ import { FormItem } from '@/components/ui/form'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Separator } from '@/components/ui/separator'
+import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 
-const schema = z.object({
-  type: z.enum(['all', 'mentions', 'none']),
-  communication_emails: z.boolean(),
-  marketing_emails: z.boolean(),
-  social_emails: z.boolean(),
-  security_emails: z.boolean(),
-  mobile: z.boolean(),
-})
+import { notificationsValidator } from '../validators/notifications.validator'
 
-const defaultValues: z.infer<typeof schema> = {
+const KEY = 'notifications_config'
+const DESCRIPTION = 'Configure how you receive notifications.'
+const DEFAULT_NOTIFICATIONS_CONFIG_VALUE = {
+  type: 'all' as const,
   communication_emails: false,
   marketing_emails: false,
   social_emails: true,
   security_emails: true,
-  type: 'all',
   mobile: false,
 }
 
-const form = useForm({
-  defaultValues,
-  validators: {
-    onSubmit: schema,
-  },
-  onSubmit: ({ value }) => {
-    toast('You submitted the following values:', {
-      description: h('pre', { class: 'mt-2 w-[340px] rounded-md bg-slate-950 p-4' }, h('code', { class: 'text-white' }, JSON.stringify(value, null, 2))),
-    })
-  },
+const { isGetting, isPending, form } = useSystemConfig({
+  key: KEY,
+  description: DESCRIPTION,
+  defaultValue: DEFAULT_NOTIFICATIONS_CONFIG_VALUE,
+  schema: notificationsValidator,
 })
 </script>
 
@@ -53,7 +40,15 @@ const form = useForm({
     </p>
   </div>
   <Separator class="my-4" />
-  <form class="space-y-8" @submit.prevent="form.handleSubmit">
+
+  <div v-if="isGetting">
+    <Button variant="secondary" disabled size="sm">
+      <Spinner />
+      Please wait
+    </Button>
+  </div>
+
+  <form v-if="!isGetting" class="space-y-8" @submit.prevent="form.handleSubmit">
     <form.Field name="type">
       <template #default="{ field, state }">
         <FormItem class="space-y-3">
@@ -193,7 +188,8 @@ const form = useForm({
     </form.Field>
 
     <div class="flex justify-start">
-      <Button type="submit">
+      <Button type="submit" :disabled="isPending">
+        <Spinner v-if="isPending" size="sm" />
         Update notifications
       </Button>
     </div>
