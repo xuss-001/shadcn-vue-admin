@@ -1,14 +1,16 @@
 <script lang="ts" setup>
-import type { BasicColorSchema } from '@vueuse/core'
 import type { Component } from 'vue'
 
 import { MoonIcon, SunIcon, SunMoonIcon } from '@lucide/vue'
-import { useColorMode } from '@vueuse/core'
 
-const mode = useColorMode()
+import type { ColorMode } from '@/constants/themes'
 
-const colorModes: {
-  colorMode: BasicColorSchema
+import { useThemeStore } from '@/stores/theme'
+
+const themeStore = useThemeStore()
+
+const colorModeItems: {
+  colorMode: ColorMode
   icon: Component
 }[] = [
   { colorMode: 'light', icon: SunIcon },
@@ -16,8 +18,8 @@ const colorModes: {
   { colorMode: 'auto', icon: SunMoonIcon },
 ]
 
-function setColorMode(colorMode: BasicColorSchema) {
-  mode.value = colorMode
+function setColorMode(colorMode: ColorMode) {
+  themeStore.setColorMode(colorMode)
 }
 </script>
 
@@ -28,10 +30,10 @@ function setColorMode(colorMode: BasicColorSchema) {
     </UiLabel>
     <div class="grid grid-cols-3 gap-2 py-1.5">
       <UiButton
-        v-for="item in colorModes" :key="item.colorMode"
+        v-for="item in colorModeItems" :key="item.colorMode"
         variant="outline"
         class="justify-center items-center h-8 px-3"
-        :class="item.colorMode === mode ? 'border-foreground border-2' : ''"
+        :class="item.colorMode === themeStore.colorMode ? 'border-foreground border-2' : ''"
         @click="setColorMode(item.colorMode)"
       >
         <component :is="item.icon" />

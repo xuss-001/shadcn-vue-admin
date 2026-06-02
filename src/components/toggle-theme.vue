@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { MoonIcon, SunIcon, SunMoonIcon } from '@lucide/vue'
-import { useColorMode } from '@vueuse/core'
 
-const mode = useColorMode()
+import { useThemeStore } from '@/stores/theme'
+
+const themeStore = useThemeStore()
 </script>
 
 <template>
@@ -20,15 +21,15 @@ const mode = useColorMode()
       </UiButton>
     </UiDropdownMenuTrigger>
     <UiDropdownMenuContent align="end">
-      <UiDropdownMenuItem @click="mode = 'light'">
+      <UiDropdownMenuItem @click="themeStore.setColorMode('light')">
         <SunIcon />
         Light
       </UiDropdownMenuItem>
-      <UiDropdownMenuItem @click="mode = 'dark'">
+      <UiDropdownMenuItem @click="themeStore.setColorMode('dark')">
         <MoonIcon />
         Dark
       </UiDropdownMenuItem>
-      <UiDropdownMenuItem @click="mode = 'auto'">
+      <UiDropdownMenuItem @click="themeStore.setColorMode('auto')">
         <SunMoonIcon />
         System
       </UiDropdownMenuItem>

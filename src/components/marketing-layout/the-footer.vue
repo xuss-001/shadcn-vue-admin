@@ -1,8 +1,13 @@
 <script lang="ts" setup>
 import { Icon } from '@iconify/vue'
-import { useColorMode } from '@vueuse/core'
 
-const mode = useColorMode()
+import { useThemeStore } from '@/stores/theme'
+
+const themeStore = useThemeStore()
+
+const logo = computed(() => {
+  return themeStore.colorMode === 'dark' ? '/logo.svg' : '/logo-black.svg'
+})
 
 const links = [
   {
@@ -26,7 +31,7 @@ const links = [
 <template>
   <footer class="min-h-18 flex items-center justify-between">
     <UiAvatar>
-      <UiAvatarImage :src="`${mode === 'dark' ? '/logo.svg' : '/logo-black.svg'}`" alt="Logo" />
+      <UiAvatarImage :src="logo" alt="Logo" />
     </UiAvatar>
 
     <div>© 2025 Whbbit1999</div>

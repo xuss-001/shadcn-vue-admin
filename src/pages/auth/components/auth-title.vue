@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { useColorMode } from '@vueuse/core'
+import { useThemeStore } from '@/stores/theme'
 
-const mode = useColorMode()
+const themeStore = useThemeStore()
 const logo = computed(() => {
-  return mode.value === 'dark' ? '/logo.svg' : '/logo-black.svg'
+  return themeStore.colorMode === 'dark' ? '/logo.svg' : '/logo-black.svg'
 })
 </script>
 

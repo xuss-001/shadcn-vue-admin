@@ -22,3 +22,15 @@ export const CONTENT_LAYOUTS = [
   { label: 'Full', value: 'full', icon: UnfoldHorizontalIcon },
   { label: 'Centered', value: 'centered', icon: MoveHorizontalIcon },
 ] as const
+
+export type ColorMode = 'light' | 'dark' | 'auto'
+export const COLOR_MODES: ColorMode[] = ['light', 'dark', 'auto']
+
+export type Font = 'inter' | 'manrope' | 'system'
+export const FONTS: Font[] = ['inter', 'manrope', 'system']
+
+export const FONT_FAMILIES: Record<Font, string> = {
+  inter: 'Inter, sans-serif',
+  manrope: 'Manrope, sans-serif',
+  system: 'system-ui, sans-serif',
+}

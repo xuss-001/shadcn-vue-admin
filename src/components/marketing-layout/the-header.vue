@@ -1,19 +1,22 @@
 <script lang="ts" setup>
-import { useColorMode } from '@vueuse/core'
-
 import LanguageChange from '@/components/language-change.vue'
 import SignInButton from '@/components/sign-in-button.vue'
 import SignUpButton from '@/components/sign-up-button.vue'
 import ToggleTheme from '@/components/toggle-theme.vue'
+import { useThemeStore } from '@/stores/theme'
 
-const mode = useColorMode()
+const themeStore = useThemeStore()
+
+const logo = computed(() => {
+  return themeStore.colorMode === 'dark' ? '/logo.svg' : '/logo-black.svg'
+})
 </script>
 
 <template>
   <header class="h-14 flex items-center marketing-header sticky top-0 z-99">
     <router-link to="/" class="flex items-center gap-2">
       <UiAvatar>
-        <UiAvatarImage :src="`${mode === 'dark' ? '/logo.svg' : '/logo-black.svg'}`" alt="Logo" />
+        <UiAvatarImage :src="logo" alt="Logo" />
       </UiAvatar>
       <span class="text-base font-bold">Shadcn Vue Admin</span>
     </router-link>
