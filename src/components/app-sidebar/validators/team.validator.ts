@@ -11,6 +11,7 @@ export const teamAddValidator = z.object({
     .max(50, { error: 'Group name must be less than 50 characters' }),
   logo: z
     .string()
+    .min(1)
     .optional(),
 })
 
