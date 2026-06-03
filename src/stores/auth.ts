@@ -20,4 +20,9 @@ export const useAuthStore = defineStore('user', () => {
     setToken,
     clearToken,
   }
+}, {
+  persist: {
+    storage: localStorage,
+    pick: ['token', 'isLogin'],
+  },
 })
