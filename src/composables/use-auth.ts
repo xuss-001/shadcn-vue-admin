@@ -1,16 +1,43 @@
 import { storeToRefs } from 'pinia'
+import { toast } from 'vue-sonner'
 
 import { useAuthStore } from '@/stores/auth'
+
+const UNSAFE_REDIRECT_PATTERNS = [
+  /^\/\//,
+  /^https?:\/\//i,
+  /^javascript:/i,
+  /^data:/i,
+  /^vbscript:/i,
+]
+
+function isSafeRedirect(url: string): boolean {
+  if (!url) {
+    return false
+  }
+
+  if (!url.startsWith('/')) {
+    return false
+  }
+
+  for (const pattern of UNSAFE_REDIRECT_PATTERNS) {
+    if (pattern.test(url)) {
+      return false
+    }
+  }
+
+  return true
+}
 
 export function useAuth() {
   const router = useRouter()
 
   const authStore = useAuthStore()
-  const { isLogin } = storeToRefs(authStore)
+  const { isLogin, token } = storeToRefs(authStore)
   const loading = ref(false)
 
   function logout() {
-    isLogin.value = false
+    authStore.clearToken()
 
     router.push({ path: '/auth/sign-in' })
   }
@@ -21,17 +48,26 @@ export function useAuth() {
 
   async function login() {
     loading.value = true
-    await new Promise(resolve => setTimeout(resolve, 10))
-    // mock login
-    isLogin.value = true
-    loading.value = false
+    try {
+      await new Promise(resolve => setTimeout(resolve, 10))
+      authStore.setToken('mock-token')
 
-    const redirect = router.currentRoute.value.query.redirect as string
-    if (!redirect || redirect.startsWith('//')) {
-      toHome()
+      const redirect = router.currentRoute.value.query.redirect as string
+      if (redirect && isSafeRedirect(redirect)) {
+        router.push(redirect)
+      }
+      else {
+        toHome()
+      }
     }
-    else {
-      router.push(redirect)
+    catch (error) {
+      console.error('[Login Error]', error)
+      toast.error('Login failed. Please try again.', {
+        description: error instanceof Error ? error.message : 'Unknown error',
+      })
+    }
+    finally {
+      loading.value = false
     }
   }
 
@@ -39,5 +75,7 @@ export function useAuth() {
     loading,
     logout,
     login,
+    token,
+    isLogin,
   }
 }
