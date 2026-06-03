@@ -8,6 +8,14 @@ import { API_BASE_URL, API_TIMEOUT } from '@/constants/app-config'
 import router from '@/router'
 import { useAuthStore } from '@/stores/auth'
 
+/**
+ * Cooldown window after the first 401 is handled, during which subsequent 401s
+ * are silenced to prevent duplicate toasts and redirects when multiple API calls
+ * fail simultaneously. 1s is enough for the router navigation to complete and
+ * for in-flight requests to settle.
+ */
+const HANDLE_401_COOLDOWN_MS = 1000
+
 let isHandling401 = false
 
 const apiFetch = ofetch.create({
@@ -45,7 +53,7 @@ const apiFetch = ofetch.create({
         }).finally(() => {
           setTimeout(() => {
             isHandling401 = false
-          }, 1000)
+          }, HANDLE_401_COOLDOWN_MS)
         })
       }
       throw error

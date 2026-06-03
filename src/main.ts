@@ -11,8 +11,13 @@ import '@/assets/chart-theme.css'
 import 'vue-sonner/style.css' // vue sonner style
 
 import '@/utils/env'
+import { isErrorHandled } from '@/utils/error-tracking'
 
 function showErrorToast(err: unknown) {
+  if (isErrorHandled(err)) {
+    return
+  }
+
   const message = err instanceof Error ? err.message : String(err)
   toast.error('An unexpected error occurred', {
     description: message,

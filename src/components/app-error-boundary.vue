@@ -3,6 +3,7 @@ import { onErrorCaptured, ref } from 'vue'
 
 import CustomError from '@/components/custom-error.vue'
 import { Button } from '@/components/ui/button'
+import { markErrorHandled } from '@/utils/error-tracking'
 
 const error = ref<Error | null>(null)
 const errorInfo = ref<string>('')
@@ -14,6 +15,7 @@ onErrorCaptured((err, instance, info) => {
 
   error.value = err instanceof Error ? err : new Error(String(err))
   errorInfo.value = info
+  markErrorHandled(err)
 
   return false
 })
