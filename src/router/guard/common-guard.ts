@@ -2,16 +2,31 @@ import type { Router } from 'vue-router'
 
 import nprogress from 'nprogress'
 
-/**
- * global router guard
- * now only used for progress bar
- */
+let isNavigating = false
+
 export function setupCommonGuard(router: Router) {
   router.beforeEach(() => {
-    nprogress.start()
+    if (!isNavigating) {
+      isNavigating = true
+      nprogress.start()
+    }
   })
 
-  router.afterEach(() => {
-    nprogress.done()
+  router.afterEach((to, from, failure) => {
+    if (isNavigating) {
+      isNavigating = false
+      nprogress.done()
+      if (failure) {
+        nprogress.remove()
+      }
+    }
+  })
+
+  router.onError(() => {
+    if (isNavigating) {
+      isNavigating = false
+      nprogress.done()
+      nprogress.remove()
+    }
   })
 }
