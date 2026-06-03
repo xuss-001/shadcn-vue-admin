@@ -8,6 +8,8 @@ import { API_BASE_URL, API_TIMEOUT } from '@/constants/app-config'
 import router from '@/router'
 import { useAuthStore } from '@/stores/auth'
 
+let isHandling401 = false
+
 const apiFetch = ofetch.create({
   baseURL: API_BASE_URL,
   timeout: API_TIMEOUT ?? false,
@@ -33,28 +35,35 @@ const apiFetch = ofetch.create({
     const authStore = useAuthStore()
 
     if (response?.status === 401) {
-      authStore.clearToken()
-      toast.error('Session expired. Please login again.')
-      router.push({
-        path: '/auth/sign-in',
-        query: { redirect: router.currentRoute.value.fullPath },
-      })
-      return
+      if (!isHandling401) {
+        isHandling401 = true
+        authStore.clearToken()
+        toast.error('Session expired. Please login again.')
+        router.push({
+          path: '/auth/sign-in',
+          query: { redirect: router.currentRoute.value.fullPath },
+        }).finally(() => {
+          setTimeout(() => {
+            isHandling401 = false
+          }, 1000)
+        })
+      }
+      throw error
     }
 
     if (response?.status === 403) {
       toast.error('Access denied. You do not have permission to perform this action.')
-      return
+      throw error
     }
 
     if (response?.status === 404) {
       toast.error('Resource not found.')
-      return
+      throw error
     }
 
     if (response?.status && response.status >= 500) {
       toast.error('Server error. Please try again later.')
-      return
+      throw error
     }
 
     toast.error('An error occurred.', {
