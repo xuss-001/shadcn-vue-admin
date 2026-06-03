@@ -27,7 +27,7 @@ export function setupAuthGuard(router: Router) {
     // If page requires auth but user is not logged in, redirect to sign-in page
     if (to.meta.auth && !isLogin.value && !isAuthPage) {
       return {
-        name: '/auth/sign-in',
+        path: '/auth/sign-in',
         query: { redirect: to.fullPath },
       }
     }

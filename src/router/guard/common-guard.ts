@@ -26,7 +26,6 @@ export function setupCommonGuard(router: Router) {
     if (isNavigating) {
       isNavigating = false
       nprogress.done()
-      nprogress.remove()
     }
   })
 }
