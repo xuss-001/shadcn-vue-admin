@@ -12,13 +12,10 @@ export function setupCommonGuard(router: Router) {
     }
   })
 
-  router.afterEach((to, from, failure) => {
+  router.afterEach(() => {
     if (isNavigating) {
       isNavigating = false
       nprogress.done()
-      if (failure) {
-        nprogress.remove()
-      }
     }
   })
 
