@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onErrorCaptured, ref } from 'vue'
 
+import CustomError from '@/components/custom-error.vue'
+import { Button } from '@/components/ui/button'
+
 const error = ref<Error | null>(null)
 const errorInfo = ref<string>('')
 
@@ -29,12 +32,12 @@ function handleReset() {
     :error="error.message"
   >
     <div class="flex justify-center gap-2">
-      <UiButton variant="outline" @click="handleReset">
+      <Button variant="outline" @click="handleReset">
         Try Again
-      </UiButton>
-      <UiButton @click="$router.push('/')">
+      </Button>
+      <Button @click="$router.push('/')">
         Back to Home
-      </UiButton>
+      </Button>
     </div>
     <div
       v-if="errorInfo"

@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import { toast } from 'vue-sonner'
 
 import App from './App.vue'
 import { setupPlugins } from './plugins'
@@ -11,14 +12,24 @@ import 'vue-sonner/style.css' // vue sonner style
 
 import '@/utils/env'
 
+function showErrorToast(err: unknown) {
+  const message = err instanceof Error ? err.message : String(err)
+  toast.error('An unexpected error occurred', {
+    description: message,
+    duration: 5000,
+  })
+}
+
 function setupGlobalErrorHandler() {
   window.addEventListener('unhandledrejection', (event) => {
     console.error('[Global] Unhandled Promise rejection:', event.reason)
+    showErrorToast(event.reason)
     event.preventDefault()
   })
 
   window.addEventListener('error', (event) => {
     console.error('[Global] Uncaught error:', event.error)
+    showErrorToast(event.error)
   })
 }
 
@@ -33,6 +44,7 @@ function bootstrap() {
     console.error('[Vue Error Handler] Error:', err)
     console.error('[Vue Error Handler] Component:', instance)
     console.error('[Vue Error Handler] Info:', info)
+    showErrorToast(err)
   }
 
   app.mount('#app')
