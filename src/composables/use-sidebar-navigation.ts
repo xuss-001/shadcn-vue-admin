@@ -1,36 +1,22 @@
-import { useSessionStorage } from '@vueuse/core'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import type { NavGroup, NavItem } from '@/components/app-sidebar/types'
+import { useSidebarConfigStore } from '@/stores/sidebar-config'
 
-/**
- * Composable for managing Vercel-style sidebar menu navigation
- * Handles menu state transitions between different menu levels
- */
 export function useSidebarNavigation(navMain: Readonly<NavGroup[]>) {
   const route = useRoute()
+  const sidebarConfig = useSidebarConfigStore()
 
-  // Navigation path stack, e.g., ['Pages', 'Auth']
-  const navigationPath = ref<string[]>([])
+  const navigationPath = computed(() => sidebarConfig.navigationPath)
 
-  // Session storage key for persisting navigation path
-  const STORAGE_KEY = 'sidebar-nav-path'
-  const savedNavigationPath = useSessionStorage(STORAGE_KEY, navigationPath.value)
-
-  /**
-   * Find a menu item by its path in the navigation hierarchy
-   * Searches across all NavGroups to find the item
-   */
   function findItemByPath(path: string[]): NavItem | null {
     if (path.length === 0)
       return null
 
-    // First, find the initial item from any NavGroup
     const firstTitle = path[0]
     let current: any = null
 
-    // Search in all NavGroups for the first level item
     for (const group of navMain as NavGroup[]) {
       const found = group.items.find((item: NavItem) => item.title === firstTitle)
       if (found) {
@@ -44,7 +30,6 @@ export function useSidebarNavigation(navMain: Readonly<NavGroup[]>) {
     if (!current)
       return null
 
-    // Continue traversing deeper levels
     for (let i = 1; i < path.length; i++) {
       const title = path[i]
       if (!current.items)
@@ -62,12 +47,8 @@ export function useSidebarNavigation(navMain: Readonly<NavGroup[]>) {
     return current
   }
 
-  /**
-   * Get current menu items based on navigation path
-   */
   const currentMenuItems = computed<any[]>(() => {
     if (navigationPath.value.length === 0) {
-      // Root level: return first NavGroup's items
       return navMain[0]?.items || []
     }
 
@@ -75,9 +56,6 @@ export function useSidebarNavigation(navMain: Readonly<NavGroup[]>) {
     return parent?.items || []
   })
 
-  /**
-   * Get current menu title for breadcrumb display
-   */
   const currentMenuTitle = computed(() => {
     if (navigationPath.value.length === 0) {
       return navMain[0]?.title || ''
@@ -85,37 +63,22 @@ export function useSidebarNavigation(navMain: Readonly<NavGroup[]>) {
     return navigationPath.value.at(-1) || ''
   })
 
-  /**
-   * Enter next level menu
-   */
   function enterMenu(item: NavItem) {
     if (item.items && item.items.length > 0) {
-      navigationPath.value.push(item.title)
-      saveNavigationPath()
+      sidebarConfig.setNavigationPath([...navigationPath.value, item.title])
     }
   }
 
-  /**
-   * Go back to previous menu level
-   */
   function goBack() {
     if (navigationPath.value.length > 0) {
-      navigationPath.value.pop()
-      saveNavigationPath()
+      sidebarConfig.setNavigationPath(navigationPath.value.slice(0, -1))
     }
   }
 
-  /**
-   * Reset to root menu
-   */
   function reset() {
-    navigationPath.value = []
-    clearNavigationPath()
+    sidebarConfig.setNavigationPath([])
   }
 
-  /**
-   * Get breadcrumb items for display
-   */
   function getBreadcrumbs() {
     const breadcrumbs: Array<{ title: string, path: string[] }> = [
       { title: navMain[0]?.title || 'Home', path: [] },
@@ -132,9 +95,6 @@ export function useSidebarNavigation(navMain: Readonly<NavGroup[]>) {
     return breadcrumbs
   }
 
-  /**
-   * Check if a menu item is currently active based on route
-   */
   function isMenuItemActive(item: NavItem): boolean {
     const currentPath = route.path
     if (item.url) {
@@ -146,41 +106,57 @@ export function useSidebarNavigation(navMain: Readonly<NavGroup[]>) {
     return false
   }
 
-  /**
-   * Save navigation path to sessionStorage
-   */
-  function saveNavigationPath() {
-    savedNavigationPath.value = navigationPath.value
+  function buildNavigationPathForUrl(url: string): string[] | null {
+    function searchItems(items: NavItem[], path: string[]): string[] | null {
+      for (const item of items) {
+        if (item.url && item.url === url) {
+          return path
+        }
+        if (item.items && item.items.length > 0) {
+          const result = searchItems(item.items as NavItem[], [...path, item.title])
+          if (result)
+            return result
+        }
+      }
+      return null
+    }
+
+    for (const group of navMain as NavGroup[]) {
+      const result = searchItems(group.items, [])
+      if (result)
+        return result
+    }
+    return null
   }
 
-  /**
-   * Load navigation path from sessionStorage
-   */
-  function loadNavigationPath() {
-    navigationPath.value = savedNavigationPath.value ?? []
+  function syncNavigationPathToRoute() {
+    const currentPath = route.path
+    const expectedPath = buildNavigationPathForUrl(currentPath)
+
+    if (expectedPath === null) {
+      if (navigationPath.value.length > 0) {
+        reset()
+      }
+      return
+    }
+
+    const currentNavPath = navigationPath.value
+    const pathsMatch = currentNavPath.length === expectedPath.length
+      && currentNavPath.every((v, i) => v === expectedPath[i])
+
+    if (!pathsMatch) {
+      sidebarConfig.setNavigationPath(expectedPath)
+    }
   }
 
-  /**
-   * Clear navigation path from sessionStorage
-   */
-  function clearNavigationPath() {
-    savedNavigationPath.value = []
-  }
-
-  // Restore navigation state on mount
-  onMounted(() => {
-    loadNavigationPath()
-  })
-
-  // Optionally clear navigation path when route changes to a leaf menu item
-  // This prevents staying in a nested menu view when directly navigating to a page
   watch(
     () => route.path,
     () => {
-      // Note: You could add logic here to auto-reset navigation when navigating to a page
-      // For now, we keep the navigation state when route changes
+      syncNavigationPathToRoute()
     },
   )
+
+  syncNavigationPathToRoute()
 
   return {
     navigationPath,
@@ -191,8 +167,5 @@ export function useSidebarNavigation(navMain: Readonly<NavGroup[]>) {
     reset,
     getBreadcrumbs,
     isMenuItemActive,
-    saveNavigationPath,
-    loadNavigationPath,
-    clearNavigationPath,
   }
 }

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useCookies } from '@vueuse/integrations/useCookies'
 import { storeToRefs } from 'pinia'
 
 import AppSidebar from '@/components/app-sidebar/index.vue'
@@ -7,17 +6,18 @@ import CommandMenuPanel from '@/components/command-menu-panel/index.vue'
 import ThemePopover from '@/components/custom-theme/theme-popover.vue'
 import LanguageChange from '@/components/language-change.vue'
 import ToggleTheme from '@/components/toggle-theme.vue'
-import { SIDEBAR_COOKIE_NAME } from '@/components/ui/sidebar/utils'
 import { cn } from '@/lib/utils'
+import { useSidebarConfigStore } from '@/stores/sidebar-config'
 import { useThemeStore } from '@/stores/theme'
 
-const defaultOpen = useCookies([SIDEBAR_COOKIE_NAME])
+const sidebarConfig = useSidebarConfigStore()
+const { isOpen } = storeToRefs(sidebarConfig)
 const themeStore = useThemeStore()
 const { contentLayout } = storeToRefs(themeStore)
 </script>
 
 <template>
-  <UiSidebarProvider :default-open="defaultOpen.get(SIDEBAR_COOKIE_NAME)">
+  <UiSidebarProvider :open="isOpen" @update:open="sidebarConfig.setOpen">
     <AppSidebar />
     <UiSidebarInset class="w-full max-w-full peer-data-[state=collapsed]:w-[calc(100%-var(--sidebar-width-icon)-1rem)] peer-data-[state=expanded]:w-[calc(100%-var(--sidebar-width))]">
       <header
